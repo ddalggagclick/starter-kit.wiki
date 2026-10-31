@@ -1,20 +1,16 @@
-# 상속길잡이 데이터베이스 ERD — 현재 구현 기준
-
-**기준:** `starter-kit/dev` 커밋 `525b35baab6ea1cc944d5551f2a7f00d1519c9f2` (2026-10-28 기준). 이 문서는 Wiki용이며 코드·DB는 변경하지 않았습니다.
-
-> PostgreSQL, 정적 절차 데이터, IndexedDB, RAG, 메모리 저장의 구현 구조를 설명합니다. 마이그레이션 파일의 존재와 운영 DB 적용 완료는 별개입니다.
+# 상속길잡이 데이터베이스 ERD
 
 ## 1. 저장 위치 한눈에 보기
 
-| 영역 | 실제 저장 위치 | 구현 기준 | 현재 구분 |
-|---|---|---|---|
-| 사용자·인증 | PostgreSQL `app.users`, `app.refresh_sessions`, `app.one_time_tokens` | Alembic `20261026_01_app_accounts` | **DDL 구현**, 환경변수와 마이그레이션 적용에 따라 사용 |
-| 로그인 사용자 체크리스트 | PostgreSQL `app.server_checklists` | 동일 Alembic revision | **DDL·Postgres 저장소 구현**, 환경변수에 따라 메모리 저장소 대체 |
-| RAG 임베딩·출처·게시 상태 | PostgreSQL `rag.chunks` | Alembic `20261023_01_rag_chunks` | **16개 컬럼·768차원**, 검색 Evidence는 별도 DB 테이블이 아님 |
-| 공통 절차 8개 | Backend `checklist/procedures.py` 정적 정의 | `PROCEDURE_DETAILS` / `PROCEDURE_SUMMARIES` | **PostgreSQL 절차 테이블 없음** |
-| 체크리스트·대화·동의 | 브라우저 IndexedDB (`inheritance-guide`, Dexie v1) | `frontend/src/shared/storage/db.ts` | **4개 Object Store**, 사용자 동의 조건 |
-| 카카오→웹 인계 토큰 | Backend 프로세스 메모리 | `kakao/handoff/repository.py` | 10분 TTL, 1회 교환, **DB 테이블 없음** |
-| AI 채팅 세션·질문·답변 원문 | 실행 중 메모리, 사용자 동의 시 브라우저 IndexedDB | `features/chat/chat-storage.ts` | **서버 DB에 대화 원문 저장용 테이블 없음** |
+| 영역                        | 실제 저장 위치                                                        | 구현 기준                                   | 현재 구분                                                        |
+| --------------------------- | --------------------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------- |
+| 사용자·인증                 | PostgreSQL `app.users`, `app.refresh_sessions`, `app.one_time_tokens` | Alembic `20261026_01_app_accounts`          | **DDL 구현**, 환경변수와 마이그레이션 적용에 따라 사용           |
+| 로그인 사용자 체크리스트    | PostgreSQL `app.server_checklists`                                    | 동일 Alembic revision                       | **DDL·Postgres 저장소 구현**, 환경변수에 따라 메모리 저장소 대체 |
+| RAG 임베딩·출처·게시 상태   | PostgreSQL `rag.chunks`                                               | Alembic `20261023_01_rag_chunks`            | **16개 컬럼·768차원**, 검색 Evidence는 별도 DB 테이블이 아님     |
+| 공통 절차 8개               | Backend `checklist/procedures.py` 정적 정의                           | `PROCEDURE_DETAILS` / `PROCEDURE_SUMMARIES` | **PostgreSQL 절차 테이블 없음**                                  |
+| 체크리스트·대화·동의        | 브라우저 IndexedDB (`inheritance-guide`, Dexie v1)                    | `frontend/src/shared/storage/db.ts`         | **4개 Object Store**, 사용자 동의 조건                           |
+| 카카오→웹 인계 토큰         | Backend 프로세스 메모리                                               | `kakao/handoff/repository.py`               | 10분 TTL, 1회 교환, **DB 테이블 없음**                           |
+| AI 채팅 세션·질문·답변 원문 | 실행 중 메모리, 사용자 동의 시 브라우저 IndexedDB                     | `features/chat/chat-storage.ts`             | **서버 DB에 대화 원문 저장용 테이블 없음**                       |
 
 ## 2. PostgreSQL 물리 ERD
 
@@ -75,12 +71,12 @@ erDiagram
 
 ### `app` 스키마 — 4개 테이블
 
-| 테이블 | PK | FK·제약 | 데이터와 동작 |
-|---|---|---|---|
-| `app.users` | `user_id` | `email` UNIQUE | 이메일, 비밀번호 해시, 인증 여부, 생성 시각 |
-| `app.refresh_sessions` | `token_hash` | `user_id → app.users` (`ON DELETE CASCADE`) | 토큰 계열(`family_id`), 만료, 사용·폐기 상태. 토큰 **원문 저장 안 함** |
-| `app.one_time_tokens` | `token_hash` | `user_id → app.users` (`ON DELETE CASCADE`), `kind IN ('email_verify','password_reset')` | 이메일 인증 및 비밀번호 재설정 토큰을 **단일 테이블**에 저장 |
-| `app.server_checklists` | `user_id` | `user_id → app.users` (`ON DELETE CASCADE`) | 계정별 `item_states` JSONB 한 행, 갱신 시간 |
+| 테이블                  | PK           | FK·제약                                                                                  | 데이터와 동작                                                          |
+| ----------------------- | ------------ | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `app.users`             | `user_id`    | `email` UNIQUE                                                                           | 이메일, 비밀번호 해시, 인증 여부, 생성 시각                            |
+| `app.refresh_sessions`  | `token_hash` | `user_id → app.users` (`ON DELETE CASCADE`)                                              | 토큰 계열(`family_id`), 만료, 사용·폐기 상태. 토큰 **원문 저장 안 함** |
+| `app.one_time_tokens`   | `token_hash` | `user_id → app.users` (`ON DELETE CASCADE`), `kind IN ('email_verify','password_reset')` | 이메일 인증 및 비밀번호 재설정 토큰을 **단일 테이블**에 저장           |
+| `app.server_checklists` | `user_id`    | `user_id → app.users` (`ON DELETE CASCADE`)                                              | 계정별 `item_states` JSONB 한 행, 갱신 시간                            |
 
 - `app.refresh_sessions`에 `user_id`, `family_id` B-tree 인덱스가 있습니다.
 - `app.one_time_tokens`에 `user_id` 인덱스가 있습니다.
@@ -88,20 +84,19 @@ erDiagram
 
 ### `rag.chunks` — 16개 컬럼
 
-| 분류 | 실제 컬럼 |
-|---|---|
-| 식별·본문·벡터 | `chunk_id`(PK), `content`(NOT NULL), `embedding`(`extensions.vector(768)` NOT NULL) |
-| 출처·버전·게시 | `source_id`, `version`, `publication_state`, `collection_id` (모두 NOT NULL) |
-| 원본 추적(선택) | `content_sha256`, `location`, `source_title`, `source_url`, `publisher` |
-| 모델·분리 | `embedding_model_id`, `embedding_model_revision`, `is_synthetic`(NOT NULL) |
-| 기타 | `metadata`(JSON, nullable) |
+| 분류            | 실제 컬럼                                                                           |
+| --------------- | ----------------------------------------------------------------------------------- |
+| 식별·본문·벡터  | `chunk_id`(PK), `content`(NOT NULL), `embedding`(`extensions.vector(768)` NOT NULL) |
+| 출처·버전·게시  | `source_id`, `version`, `publication_state`, `collection_id` (모두 NOT NULL)        |
+| 원본 추적(선택) | `content_sha256`, `location`, `source_title`, `source_url`, `publisher`             |
+| 모델·분리       | `embedding_model_id`, `embedding_model_revision`, `is_synthetic`(NOT NULL)          |
+| 기타            | `metadata`(JSON, nullable)                                                          |
 
 게시 상태 CHECK: `staging`, `indexed`, `published`, `failed`, `retired` 중 하나만 허용합니다. 인덱스는 PK, `chunks_publication_scope_idx`(컬렉션·게시 상태·출처·버전), `chunks_embedding_hnsw_idx`(cosine HNSW)입니다. `pgvector` 확장은 `extensions` 스키마에 미리 설치돼 있어야 합니다.
 
 - 운영 데이터와 로컬 테스트의 테이블 이름·스키마는 구분합니다. 로컬 RAG CLI 기본 스키마는 `rag_test.chunks`이며 운영 경로는 설정된 `rag.chunks`입니다.
 - 색인(`index`)과 게시(`publish`)는 별개입니다. 검색은 게시된 컬렉션 자료를 대상으로 합니다.
 - Evidence는 검색 반환 **DTO**입니다. `EVIDENCE`나 별도 Source/Document 테이블이 실제 DDL에 생성되는 것은 아닙니다.
-- 운영 DB 상태와 마이그레이션 적용 여부는 단순 코드 조회로 확정할 수 없습니다.
 
 ## 3. 브라우저 IndexedDB — Dexie v1
 
@@ -138,12 +133,12 @@ erDiagram
     }
 ```
 
-| Object Store | 실제 주 키 | 역할 |
-|---|---|---|
-| `checklists` | `namespace` | 초기 답변·위험 답변·8개 절차 확인 상태 |
-| `conversations` | `[namespace+id]` | 동의된 대화의 제목과 생성·수정 시각 |
-| `messages` | `[namespace+id]` | 질문·답변·검증된 출처 목록 |
-| `consents` | `[namespace+scope]` | `checklist`/`chat` 저장 동의 기록 |
+| Object Store    | 실제 주 키          | 역할                                   |
+| --------------- | ------------------- | -------------------------------------- |
+| `checklists`    | `namespace`         | 초기 답변·위험 답변·8개 절차 확인 상태 |
+| `conversations` | `[namespace+id]`    | 동의된 대화의 제목과 생성·수정 시각    |
+| `messages`      | `[namespace+id]`    | 질문·답변·검증된 출처 목록             |
+| `consents`      | `[namespace+scope]` | `checklist`/`chat` 저장 동의 기록      |
 
 - namespace는 `guest` 또는 `account:{id}`로 구분합니다. 다른 계정의 같은 ID가 충돌하지 않게 복합 키를 사용합니다.
 - 대화와 체크리스트 동의는 별개입니다. 저장 전 동의 확인을 거치고, 삭제·철회는 순서 큐로 실행해 데이터가 다시 생기지 않게 처리합니다.
@@ -169,21 +164,5 @@ flowchart TD
 - 서버 체크리스트 기록과 이 기기 기록이 충돌하면 **자동 병합하지 않습니다**. 사용자가 서버 기록 불러오기 또는 이 기기 내용으로 덮어쓰기를 선택하는 정책(M-05)을 적용합니다. 실제 화면 연결의 완료 여부는 별도 시험으로 확인해야 합니다.
 - 운영 API는 시작 시 자동으로 색인·게시하지 않습니다. DB 구조 변경은 승인 후 Alembic 명령으로 실행합니다.
 - 카카오 인계 토큰은 HTTP 전달용으로만 발급·교환하고 10분·1회 사용 후 제거합니다. 서비스가 토큰 원문을 DB에 저장하지 않습니다.
-
-
-## 5. 구현·검증 범위
-
-이 문서는 **물리 DDL·저장소 구현과 현재 데이터 계약을 대조한 설계 문서**입니다. 실제 Supabase의 전체 테이블 목록을 이 작업에서 직접 조회하거나 데이터 변경·마이그레이션을 실행하지 않았습니다. 화면 설계 v1.4는 현재 UX의 기준으로 사용하지 않았습니다.
-
-참조 코드(모두 `starter-kit/dev`):
-
-- `backend/migrations/versions/20261023_01_rag_chunks.py`
-- `backend/migrations/versions/20261026_01_app_accounts.py`
-- `backend/src/inheritance/auth/db_repository.py`
-- `backend/src/inheritance/checklist/server_storage.py`
-- `backend/src/inheritance/checklist/procedures.py`
-- `backend/src/inheritance/kakao/handoff/repository.py`
-- `frontend/src/shared/storage/db.ts`
-- `frontend/src/features/chat/chat-storage.ts`
 
 [아키텍처로 돌아가기](아키텍처)
