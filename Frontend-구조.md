@@ -2,8 +2,7 @@
 
 프론트엔드는 React·Vite로 구현했습니다. 화면별 기능은 `frontend/src/features/`, 공통 API·상태·저장은 `frontend/src/shared/`, 공통 사이드바·모달은 `frontend/src/app-shell.tsx`에서 관리합니다.
 
-## 현재 사용자 흐름 (2026-10-31 `dev` 코드 확인)
-
+## 현재 사용자 흐름 
 | 기능 | 구현 영역 |
 |---|---|
 | 첫 화면 진입 선택 창 | `features/checklist/entry-gateway.tsx` |
@@ -15,7 +14,6 @@
 | 절차 상세·공식 안내 | `features/procedures/`, `features/law/` |
 | 카카오→웹 Handoff 수신 | `features/kakao/` |
 
-전체 절차·상속 관계·상속세 안내는 화면 위 모달로 열 수 있고, 기존 주소도 유지됩니다. 첫 진입 시 체크리스트와 AI 질문 경로를 선택하며 `/ai`는 별도 대화 화면입니다. 기존 Wiki의 `/ai → /#ai` 설명은 **현재 구현과 다릅니다.**
 
 ## 저장 위치와 동의
 
