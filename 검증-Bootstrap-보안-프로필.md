@@ -6,7 +6,7 @@
 ## 검증 환경
 
 - 저장소를 `/private/tmp` 아래 별도 checkout으로 복사했다. `.git`, 기존 `.venv`, `node_modules`, `.env*` 파일은 복사하지 않았다.
-- 전체 앱·LLM·RAG마다 독립적인 HOME을 사용했다. 모든 API 키와 DB 주소는 실제 서비스에 연결되지 않는 테스트용 합성 값이었다.
+- 전체 앱, LLM, RAG마다 독립적인 HOME을 사용했다. 모든 API 키와 DB 주소는 실제 서비스에 연결되지 않는 테스트용 합성 값이었다.
 - DB, API, 모델, Ollama 서비스에는 연결하지 않았다.
 
 ## 프로필별 bootstrap 결과

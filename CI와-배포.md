@@ -1,12 +1,12 @@
 # CI와 배포
 
-CI는 코드를 자동 검사하는 과정이고, CD는 검사를 통과한 버전을 배포하는 과정입니다. **설정 파일 존재·시험 결과·운영 배포 확인**을 구분합니다.
+CI는 코드를 자동 검사하는 과정이고, CD는 검사를 통과한 버전을 배포하는 과정입니다. **설정 파일 존재, 시험 결과, 운영 배포 확인**을 구분합니다.
 
 ## 현재 저장소의 워크플로 (2026-10-31 `dev` 확인)
 
 | 파일 | 실행 조건 | 동작 |
 |---|---|---|
-| `.github/workflows/ci.yml` | `main`/`dev` 대상 PR, `main` push, 다른 워크플로의 재사용 호출 | 계약 검사, Frontend typecheck·test·build |
+| `.github/workflows/ci.yml` | `main`/`dev` 대상 PR, `main` push, 다른 워크플로의 재사용 호출 | 계약 검사, Frontend typecheck, test, build |
 | `.github/workflows/deploy-backend.yml` | 예약 실행(UTC 15:00, 한국 시간 다음 날 00:00), 수동 실행 | `main`의 최근 25시간 커밋 확인 → CI 성공 시 Vercel Deploy Hook 요청 |
 | `.github/workflows/deploy-frontend.yml` | 수동 트리거 파일만 존재 | 배포 job 비활성. Frontend는 Vercel Git 연동 사용 |
 
@@ -28,6 +28,6 @@ CI는 코드를 자동 검사하는 과정이고, CD는 검사를 통과한 버�
 - [GitHub Frontend 배포 워크플로](https://github.com/ddalggagclick/starter-kit/blob/dev/.github/workflows/deploy-frontend.yml)
 - [기존 Docker·Vercel 시험 기록](검증-Docker-Vercel) — 작성 당시 판정은 변경하지 않음
 
-실제 배포에 사용할 키와 DB 주소를 공개 Wiki·GitHub 소스·로그에 올리지 않습니다.
+실제 배포에 사용할 키와 DB 주소를 공개 Wiki, GitHub 소스, 로그에 올리지 않습니다.
 
 ← [아키텍처로 돌아가기](아키텍처)

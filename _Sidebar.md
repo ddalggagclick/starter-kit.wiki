@@ -1,4 +1,4 @@
-<!-- GitHub Wiki 전용 사이드바 · starter-kit/docs/와 분리하여 관리 -->
+<!-- GitHub Wiki 전용 사이드바, starter-kit/docs/와 분리하여 관리 -->
 
 **🌿 AI Starter Kit**
 

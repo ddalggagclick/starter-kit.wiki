@@ -1,6 +1,6 @@
 # 배포 환경값(APP_ENV) 오류와 인증(가입·로그인) 시험 기록
 
-담당: 김선(배포·운영), 인증 기능 구현은 김현주(백엔드)·이정민(프런트) · 시험일: 2026-10-30 10:03~11:11 · 대상: Vercel `gil-web`(웹) ↔ `gil-web-api`(백엔드, 팀 ddalggagclick)
+담당: 김선(배포 및 운영), 인증 기능 구현은 김현주(백엔드), 이정민(프런트); 시험일: 2026-10-30 10:03~11:11; 대상: Vercel `gil-web`(웹) ↔ `gil-web-api`(백엔드, 팀 ddalggagclick)
 
 ## 1. 시험 목적과 범위
 - 새 Vercel 운영 배포에서 회원가입·로그인이 동작하는지 확인한다. SMTP 환경변수를 설정했으므로 인증 메일 시험도 계획했다.
@@ -10,7 +10,7 @@
 | 항목 | 내용 |
 |---|---|
 | 화면 | 회원가입 화면에 "가입하지 못했습니다. 잠시 후 다시 시도해 주세요"가 반복 표시. 로그인도 같은 시간대에 실패 |
-| 서버 로그(`gil-web-api`) | 가입·로그인 직전 `GET /api/auth/csrf` 200 → 곧바로 `POST /api/auth/signup`·`POST /api/auth/login` 403이 10:03~10:15에 반복. `POST /api/auth/refresh`도 403 |
+| 서버 로그(`gil-web-api`) | 가입, 로그인 직전 `GET /api/auth/csrf` 200 → 곧바로 `POST /api/auth/signup`, `POST /api/auth/login` 403이 10:03~10:15에 반복. `POST /api/auth/refresh`도 403 |
 | 응답 본문 | 개발자도구 Network의 signup 응답 `{"code":"CSRF_INVALID","message":"CSRF_INVALID"}` (10:53 확인) |
 | 같은 배포의 다른 기능 | 직전 09:59 시험에서 카카오 링크 교환(`/api/handoff/exchange`)은 정상 |
 - 응답이 `ORIGIN_FORBIDDEN`이 아니라 `CSRF_INVALID`이므로 허용 주소(`FRONTEND_ORIGIN`) 설정 문제는 아니고, 보안 확인(CSRF) 단계에서 거절된 것이다.
@@ -18,12 +18,12 @@
 ## 3. 1차 가설 시험 — 브라우저 쿠키 허용 (10:33~10:34)
 - 가설: 웹과 API가 서로 다른 주소(`gil-web.vercel.app`, `gil-web-api.vercel.app`)라 Chrome이 제3자 쿠키를 차단했을 것.
 - 조치: Chrome 설정 "서드 파티 쿠키를 사용할 수 있는 사이트"에 `gil-web.vercel.app` 추가(화면 확인). 녹화에서 주소창의 쿠키 차단 표시가 사라짐.
-- 결과: 같은 시험에서 `csrf` 200 → `signup` 403(01:33:47Z·01:33:49Z·01:34:18Z, 한국 시간 10:33~10:34)이 계속됨.
+- 결과: 같은 시험에서 `csrf` 200 → `signup` 403(01:33:47Z, 01:33:49Z, 01:34:18Z, 한국 시간 10:33~10:34)이 계속됨.
 - 판정: 브라우저 쿠키 차단만으로는 설명되지 않아 가설을 기각하고 서버 설정을 확인했다.
 
 ## 4. 원인 확인
 - Vercel `gil-web-api` 환경변수 `APP_ENV` 값이 `development`였다(Production and Preview, 2일 전 추가). 운영 값은 `production`이어야 한다.
-- 코드 근거(10/20 시점 복사본 `security.py`·`config.py`): `APP_ENV`가 `production`이 아니면 보안 쿠키가 개발용 이름·속성(`SameSite=lax`)으로 만들어지도록 되어 있다. 이 경우 웹에서 API로 가는 요청에 쿠키가 붙지 않아 `CSRF_INVALID`가 나는 구조이다.
+- 코드 근거(10/20 시점 복사본 `security.py`, `config.py`): `APP_ENV`가 `production`이 아니면 보안 쿠키가 개발용 이름, 속성(`SameSite=lax`)으로 만들어지도록 되어 있다. 이 경우 웹에서 API로 가는 요청에 쿠키가 붙지 않아 `CSRF_INVALID`가 나는 구조이다.
 - 한계: 배포된 코드와 복사본이 같은지는 확인하지 않았다. 응답의 `set-cookie` 헤더는 직접 보지 않았다. 원인 판정의 근거는 "값이 development였고 production으로 고친 뒤 로그인이 됨"이다.
 
 ## 5. 조치
@@ -31,7 +31,7 @@
 - 새 배포: "Redeploy of BMkpKW…", Production, Ready 6m 35s(10:58 화면 기준 6분 전 생성). 로그의 배포 ID는 `dpl_GZSCLXZZayDRn5g9WDmGdLowBEnD`.
 - 운영 모드는 DB 주소(Supabase Session Pooler), https 허용 주소, 비밀키 32자 이상을 검사한다. 새 배포가 시작해 요청에 응답했으므로 이 검사는 통과했다.
 
-## 6. 시험 2 — 수정 후 (10:56~11:11, 화면 녹화 10:58·11:06)
+## 6. 시험 2 — 수정 후 (10:56~11:11, 화면 녹화 10:58, 11:06)
 | 항목 | 증거 | 상태 |
 |---|---|---|
 | 수정 전 배포의 마지막 시도 | 10:56:17 `POST /api/auth/signup` 403 (배포 `dpl_BMkpKW…`, 재배포가 적용되기 전) | 수정 전 동작 |

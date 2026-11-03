@@ -1,6 +1,6 @@
 # Docker 이미지 Vercel Hobby 배포 시험 기록 — 전체 백엔드(RAG·AI 포함)를 Vercel 무료 요금제에서 서빙할 수 있는가
 
-담당: 배포·시험 담당, Docker 이미지 작성: RAG 담당(`Dockerfile.vercel`, PR #176 = 배포용 이미지, 이슈 #175 = 설정) · 작성일: 2026-10-27
+담당: 배포·시험 담당, Docker 이미지 작성: RAG 담당(`Dockerfile.vercel`, PR #176 = 배포용 이미지, 이슈 #175 = 설정); 작성일: 2026-10-27
 대상: Vercel 프로젝트 `starter-kit-api`(도메인 https://starter-kit-api.vercel.app), 브랜치 `dev`
 배포 방식: Vercel Container Runtime(베타, Hobby 포함)으로 `Dockerfile.vercel` 빌드. 실행 진입점은 `backend/app_entry.py:app`(RAG 포함).
 시험 이유: Render 무료 서버에는 RAG(메모리)를 올릴 수 없어 AI 답변용 백엔드의 배포처를 찾는 중이다.
@@ -10,7 +10,7 @@
 |---|---|---|---|
 | ① | 이미지 빌드·배포 | 빌드 로그에서 빌드 완료 확인(13:15) | 통과 |
 | ② | `/health` 200 | 14:27 HTTP 200, 0.55초, `{"status":"ok","service":"inheritance-backend"}` | 통과 |
-| ③ | 인계 발급·교환 20회 왕복 모두 200 | 14:29 발급 200·교환 200이 20회, 성공 20 / 실패 0 | 통과 |
+| ③ | 인계 발급, 교환 20회 왕복 모두 200 | 14:29 발급 200, 교환 200이 20회, 성공 20 / 실패 0 | 통과 |
 | ④ | 5분 이상 쉰 뒤 첫 응답(카카오 서버 제한 3초와 비교) | HTTP 200, **14.68초**. 마지막 요청(③, 14:29) 뒤 약 11분 경과 | 3초 기준 미통과 |
 | ⑤ | AI 질문에 공식 출처가 붙은 답변 | 검색(`searching`)까지 진행, 법령 확인(`lawChecking`) 단계에서 `PROVIDER_UNAVAILABLE` 오류. 답변·출처 못 받음 | 미통과 |
 
@@ -92,7 +92,7 @@ curl -N -s --max-time 120 -X POST https://starter-kit-api.vercel.app/api/ai/ask 
 ## 4. 해석
 - 이미지 빌드, 서버 시작, 인계 발급·교환 반복은 Vercel Hobby의 Container에서 동작했다.
 - 쉬었다 깨어나는 첫 응답이 14.68초라, 카카오 서버(3초 제한)가 쉬는 Vercel 서버를 직접 호출하면 실패한다. 웹 화면은 이 제한이 없다.
-- AI 질문은 서버가 AI 답변을 여는 조건(모델·검색·법령 설정)은 통과했고(15:02에 스트림이 열림), 공식자료 검색 단계까지 진행됐다. 법령 확인 단계에서 기술 오류(`PROVIDER_UNAVAILABLE`)가 났다.
+- AI 질문은 서버가 AI 답변을 여는 조건(모델, 검색, 법령 설정)은 통과했고(15:02에 스트림이 열림), 공식자료 검색 단계까지 진행됐다. 법령 확인 단계에서 기술 오류(`PROVIDER_UNAVAILABLE`)가 났다.
 - 코드상 법령 조문 조회는 서버가 `npx -y korean-law-mcp@4.15.7`을 자식 프로세스로 실행하는 방식이다(`law/mcp_client.py`). 원인 후보는 ① 실행 이미지에 Node(npx)가 없음, ② `LAW_OC` 값이 법령 사이트에서 받아들여지지 않거나 접속이 허용되지 않는 문제다(Vercel에는 `LAW_OC`가 설정되어 있음, 2026-10-27 15:24 확인). 서버가 오류 원문을 남기지 않아 로그만으로는 구분하지 못했다.
 
 ## 5. 확인하지 못한 것

@@ -1,6 +1,6 @@
-# 배포 시험 기록 — Render · Vercel (웹, 카카오 서버, 백엔드) 및 Vercel 백엔드 재시험 절차
+# 배포 시험 기록 — Render, Vercel (웹, 카카오 서버, 백엔드) 및 Vercel 백엔드 재시험 절차
 
-담당: 배포·시험 담당 · 작성일: 2026-10-27
+담당: 배포·시험 담당; 작성일: 2026-10-27
 용도: ① 지금까지 한 배포와 확인을 단계별로 빠짐없이 남긴다. ② Docker 이미지가 바뀔 때마다 Vercel 백엔드를 같은 순서로 다시 시험한다(§5).
 관련 기록: [PRD 1-4-1 검증](검증-PRD-1-4-1) §5(카카오→웹 인계), [PRD 7-4-3 검증](검증-PRD-7-4-3) §3(Render 로그), [Docker/Vercel 시험](검증-Docker-Vercel)(Vercel Docker 1회차 시험).
 비밀값(DB 주소·비밀번호, API 키, 비밀 헤더 값, Deploy Hook 주소)은 어디에도 적지 않는다. 환경 변수는 이름과 "값의 형태"만 쓴다.
@@ -25,7 +25,7 @@
   | `STARTER_KIT_API_URL` | `https://starter-kit-api.onrender.com` |
   | `FRONTEND_ORIGIN` | `https://starter-kit-five-eosin.vercel.app` |
   | `HANDOFF_SERVER_SECRET` | 백엔드와 같은 값(비밀) |
-- 동작: [웹 체크리스트에서 보기]를 누르면 백엔드 `POST /api/handoff`(헤더 `X-Handoff-Secret`)로 관계·사망일·안심상속·위험 답을 보내 토큰을 받고, `FRONTEND_ORIGIN/checklist?handoff=<토큰>` 링크를 말풍선으로 준다. 발급 실패 시 "답변을 웹으로 넘기지 못했어요…"로 응답한다.
+- 동작: [웹 체크리스트에서 보기]를 누르면 백엔드 `POST /api/handoff`(헤더 `X-Handoff-Secret`)로 관계, 사망일, 안심상속, 위험 답을 보내 토큰을 받고, `FRONTEND_ORIGIN/checklist?handoff=<토큰>` 링크를 말풍선으로 준다. 발급 실패 시 "답변을 웹으로 넘기지 못했어요…"로 응답한다.
 - 제한: 서버 호출 제한 3초(`API_TIMEOUT` 3.0), 카카오 자체 한도 5초.
 - 유휴 방지: cron-job으로 10분 간격 호출(계획). 실제 동작 확인은 **미완**(실패 화면이 있으면 확인할 항목).
 
@@ -42,7 +42,7 @@
 | 08:18 | kakaogil 응답 | 정상 |
 | 10:13 | 터미널 curl로 인계 발급 → 교환 | 발급 200 / 교환 200 |
 | 10:33~11:09 | 실제 카카오톡(PC) → 링크 → 웹 → 같은 링크 재사용 | 발급·교환 성공, 재사용은 400 `HANDOFF_INVALID`. 상세 표는 [PRD 1-4-1](검증-PRD-1-4-1) §5 |
-| 같은 시간대 | Render 로그 `handoff.issue`/`handoff.exchange` | `issued`/`exchanged`/`invalid`가 시험 순서와 일치, 줄에는 timestamp·event·status·duration_ms만 있음. [PRD 7-4-3](검증-PRD-7-4-3) §3 |
+| 같은 시간대 | Render 로그 `handoff.issue`/`handoff.exchange` | `issued`/`exchanged`/`invalid`가 시험 순서와 일치, 줄에는 timestamp, event, status, duration_ms만 있음. [PRD 7-4-3](검증-PRD-7-4-3) §3 |
 
 Render 로그 확인 방법: Render Dashboard → `starter-kit-api` → Logs. 로그 원문 시각은 UTC라 한국 시간은 +9시간이다.
 
@@ -82,7 +82,7 @@ Render 로그 확인 방법: Render Dashboard → `starter-kit-api` → Logs. �
 
 ### 4-2. 서버 시작 조건 (코드로 확인)
 - 서버가 시작할 때 설정 검사(`Settings.validate()`)에 하나라도 실패하면 **같은 문구**로 종료한다: `DATABASE_URL 설정이 올바르지 않습니다(Supabase Session Pooler 5432 확인)`. 로그 줄은 `{"event": "app.db", "status": "invalid_settings"}`와 `Application exited with code 1.`이며 사용자에게는 500 `FUNCTION_INVOCATION_FAILED`로 보인다.
-- AI 답변(`POST /api/ai/ask`)은 모델·검색·법령 세 부품이 모두 준비되어야 열린다. 하나라도 없으면 스트림을 열기 전에 503 `PROVIDER_UNAVAILABLE`이다(오류 원문은 남기지 않음).
+- AI 답변(`POST /api/ai/ask`)은 모델, 검색, 법령 세 부품이 모두 준비되어야 열린다. 하나라도 없으면 스트림을 열기 전에 503 `PROVIDER_UNAVAILABLE`이다(오류 원문은 남기지 않음).
 - 법령 조문 조회는 서버가 `npx -y korean-law-mcp@4.15.7`을 실행하는 방식이다.
 - 다른 브랜치의 Preview 배포도 같은 이미지로 시작하며, 2026-10-27 14:09(UTC 05:09)에 브랜치 `191-feat-ai-…`의 Preview가 같은 DATABASE_URL 오류로 종료한 로그가 있다. Preview의 환경 변수 범위는 확인하지 못했다.
 - Vercel 컨테이너는 요청이 없으면 꺼진다: Production은 약 5분, Preview는 약 30초.
@@ -161,7 +161,7 @@ curl -N -s --max-time 120 -X POST https://starter-kit-api.vercel.app/api/ai/ask 
   -d '{"question":"상속포기는 언제까지 해야 하나요?","requestId":"test-001","previousQuestions":[]}'
 ```
 기대: `status` 단계(`searching`, `lawChecking` 등) 뒤에 답변 문장과 공식 출처가 이어지고 `error` 이벤트가 없다. 결과를 아래 구분으로 적는다.
-- 503 JSON이 바로 나옴 → 모델·검색·법령 부품 중 하나가 서버에서 준비되지 않음(환경 변수 확인).
+- 503 JSON이 바로 나옴 → 모델, 검색, 법령 부품 중 하나가 서버에서 준비되지 않음(환경 변수 확인).
 - `lawChecking`에서 `error` → 법령 조회 실패(Node(npx) 유무, `LAW_OC`).
 - 그 밖의 `error` 코드 → 코드와 단계를 그대로 적는다.
 
@@ -177,12 +177,12 @@ curl -N -s --max-time 120 -X POST https://starter-kit-api.vercel.app/api/ai/ask 
 | 비고 | | 법령 단계 원인 미확정 | | |
 
 ### 5-5. 이미지가 바뀌었을 때 추가로 볼 것 (아직 한 적 없음)
-- Vercel Logs에서 `handoff.issue`/`handoff.exchange`와 AI 요청 로그에 토큰·질문 본문·비밀값이 없는지 확인한다(Render 로그는 §2-3에서 확인했고, Vercel 로그는 개별 확인을 하지 않았다).
+- Vercel Logs에서 `handoff.issue`/`handoff.exchange`와 AI 요청 로그에 토큰, 질문 본문, 비밀값이 없는지 확인한다(Render 로그는 §2-3에서 확인했고, Vercel 로그는 개별 확인을 하지 않았다).
 - ⑤가 통과하면 같은 질문 몇 개를 더 던져 답변마다 출처가 붙는지, 법령 조회 실패 시 사용자에게 어떤 응답이 가는지 본다.
 - 웹이 Vercel 백엔드를 쓰게 바꿀 때는 `VITE_API_BASE_URL`을 바꾸고 웹을 Redeploy(Production)한 뒤 §2-3의 카카오 인계 시험을 다시 한다. 카카오 서버는 `STARTER_KIT_API_URL`을 바꾼 뒤 재배포한다. 이 전환은 ④(쉰 뒤 14.68초)의 대응이 정해진 뒤에 한다.
 
 ## 6. 확인하지 못한 것 / 열린 항목
-- Vercel 백엔드에서 법령 확인 단계 실패의 원인(Node 부재 또는 `LAW_OC`·접속 허용 문제).
+- Vercel 백엔드에서 법령 확인 단계 실패의 원인(Node 부재 또는 `LAW_OC` 값 또는 접속 허용 문제).
 - 쉬었다 깨어나는 첫 응답(14.68초) 대응 방안 결정: Render 유지 vs 깨워 두기.
 - Render `kakaogil`의 배포 커밋, Render 시작 명령, cron-job 유휴 방지 동작.
 - Preview 배포의 환경 변수 범위.

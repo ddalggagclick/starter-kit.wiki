@@ -1,16 +1,16 @@
 # Frontend 구조
 
-프론트엔드는 React·Vite로 구현했습니다. 화면별 기능은 `frontend/src/features/`, 공통 API·상태·저장은 `frontend/src/shared/`, 공통 사이드바·모달은 `frontend/src/app-shell.tsx`에서 관리합니다.
+프론트엔드는 React, Vite로 구현했습니다. 화면별 기능은 `frontend/src/features/`, 공통 API, 상태, 저장은 `frontend/src/shared/`, 공통 사이드바, 모달은 `frontend/src/app-shell.tsx`에서 관리합니다.
 
 ## 현재 사용자 흐름 
 | 기능 | 구현 영역 |
 |---|---|
 | 첫 화면 진입 선택 창 | `features/checklist/entry-gateway.tsx` |
-| 데스크톱 사이드바·모바일 메뉴·안내 모달 | `app-shell.tsx` |
-| 초기 질문·공통 체크리스트·위험 안내 | `features/checklist/` |
-| 독립 AI 대화 화면 `/ai`·플로팅 내비게이션 | `features/chat/floating-chat.tsx` |
-| 저장 설정 통합 창(기기·서버·AI 대화) | `features/checklist/storage-settings.tsx` |
-| 로그인·회원가입·계정 관리 | `features/auth/` |
+| 데스크톱 사이드바, 모바일 메뉴, 안내 모달 | `app-shell.tsx` |
+| 초기 질문, 공통 체크리스트, 위험 안내 | `features/checklist/` |
+| 독립 AI 대화 화면 `/ai`, 플로팅 내비게이션 | `features/chat/floating-chat.tsx` |
+| 저장 설정 통합 창(기기, 서버, AI 대화) | `features/checklist/storage-settings.tsx` |
+| 로그인, 회원가입, 계정 관리 | `features/auth/` |
 | 절차 상세·공식 안내 | `features/procedures/`, `features/law/` |
 | 카카오→웹 Handoff 수신 | `features/kakao/` |
 

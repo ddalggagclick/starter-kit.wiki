@@ -29,7 +29,7 @@ RAG CLI는 로컬에서 문서를 처리하고 검색하는 도구입니다. 작
 3. 결과 JSON을 확인한 다음 `publish --from-index-result`로 게시합니다.
 4. 같은 컬렉션에 `search`를 실행해 검색 결과를 확인합니다.
 
-다음은 명령의 *형식*을 보여주는 예입니다. 파일·DB·모델은 환경에 맞게 준비해야 합니다.
+다음은 명령의 *형식*을 보여주는 예입니다. 파일, DB, 모델은 환경에 맞게 준비해야 합니다.
 
 ```bash
 uv run --project rag --locked starter-rag check ./reviewed.xlsx
